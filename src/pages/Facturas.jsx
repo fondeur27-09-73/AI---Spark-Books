@@ -138,22 +138,6 @@ export default function Facturas({ onAddTransaction, onNavigate }) {
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
 
-      {/* No API key warning */}
-      {!hasApiKey && (
-        <div className="card card-pad" style={{ background: 'rgba(245,197,66,0.05)', borderColor: 'rgba(245,197,66,0.3)', display: 'flex', gap: 12, alignItems: 'flex-start' }}>
-          <span style={{ fontSize: 20 }}>⚠️</span>
-          <div>
-            <div style={{ fontWeight: 700, color: 'var(--accent-gold)', marginBottom: 4 }}>API Key de Claude no configurada</div>
-            <div style={{ fontSize: 13, color: 'var(--text-secondary)' }}>
-              Las facturas se guardarán pero no se analizarán automáticamente.&nbsp;
-              <span style={{ color: 'var(--accent-blue)', cursor: 'pointer', textDecoration: 'underline' }} onClick={() => onNavigate?.('conexiones')}>
-                Configura tu API Key aquí →
-              </span>
-            </div>
-          </div>
-        </div>
-      )}
-
       {/* Analysis Result Modal */}
       {analyzeResult && (
         <div className="modal-overlay">

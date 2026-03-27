@@ -1,5 +1,4 @@
 import React, { useState } from 'react'
-import { getApiKey, setApiKey } from '../services/claude'
 
 const CONNECTIONS = [
   {
@@ -31,17 +30,6 @@ export default function Conexiones() {
   const [conns, setConns] = useState(CONNECTIONS)
   const [connecting, setConnecting] = useState(null)
 
-  // Claude API Key
-  const [apiKey, setApiKeyState] = useState(getApiKey())
-  const [showKey, setShowKey] = useState(false)
-  const [saved, setSaved] = useState(false)
-
-  const saveApiKey = () => {
-    setApiKey(apiKey)
-    setSaved(true)
-    setTimeout(() => setSaved(false), 2000)
-  }
-
   const toggle = (key) => {
     const c = conns.find(c => c.key === key)
     if (c.connected) {
@@ -58,88 +46,46 @@ export default function Conexiones() {
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
 
-      {/* ── Claude API Key ── */}
-      <div className="card card-pad" style={{ borderColor: 'rgba(79,142,247,0.3)', background: 'rgba(79,142,247,0.04)' }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 16 }}>
-          <span style={{ fontSize: 28 }}>⚡</span>
-          <div>
-            <div style={{ fontWeight: 700, fontSize: 15 }}>Claude AI — Motor de análisis</div>
-            <div style={{ fontSize: 12, color: 'var(--text-secondary)' }}>
-              Tu API Key de Anthropic para analizar facturas automáticamente
-            </div>
-          </div>
-          <span className={`badge ${getApiKey() ? 'badge-green' : 'badge-red'}`} style={{ marginLeft: 'auto' }}>
-            {getApiKey() ? '✅ Activo' : '⬜ Sin configurar'}
-          </span>
-        </div>
-
-        <div style={{ display: 'flex', gap: 10 }}>
-          <div style={{ flex: 1, position: 'relative' }}>
-            <input
-              className="input"
-              type={showKey ? 'text' : 'password'}
-              placeholder="sk-ant-api03-..."
-              value={apiKey}
-              onChange={e => setApiKeyState(e.target.value)}
-              style={{ paddingRight: 40 }}
-            />
-            <button
-              onClick={() => setShowKey(s => !s)}
-              style={{ position: 'absolute', right: 10, top: '50%', transform: 'translateY(-50%)', background: 'none', border: 'none', cursor: 'pointer', color: 'var(--text-muted)', fontSize: 16 }}
-            >{showKey ? '🙈' : '👁️'}</button>
-          </div>
-          <button className={`btn ${saved ? 'btn-gold' : 'btn-primary'}`} onClick={saveApiKey} style={{ flexShrink: 0 }}>
-            {saved ? '✅ Guardado' : 'Guardar'}
-          </button>
-        </div>
-
-        <div style={{ marginTop: 12, fontSize: 12, color: 'var(--text-muted)', lineHeight: 1.6 }}>
-          💡 Obtén tu API Key en{' '}
-          <a href="https://console.anthropic.com" target="_blank" rel="noreferrer" style={{ color: 'var(--accent-blue)' }}>
-            console.anthropic.com
-          </a>
-          {' '}· Costo estimado: ~$0.01–$0.05 por factura analizada
-        </div>
-      </div>
-
-      {/* ── Cloud Integrations ── */}
-      <div className="card card-pad" style={{ background: 'rgba(255,255,255,0.02)', borderColor: 'var(--border)' }}>
-        <div style={{ display: 'flex', alignItems: 'flex-start', gap: 14, marginBottom: 20 }}>
+      {/* Header info */}
+      <div className="card card-pad" style={{ background: 'rgba(79,142,247,0.04)', borderColor: 'rgba(79,142,247,0.2)' }}>
+        <div style={{ display: 'flex', alignItems: 'flex-start', gap: 14 }}>
           <span style={{ fontSize: 26 }}>🔗</span>
           <div>
             <div style={{ fontWeight: 700, marginBottom: 4 }}>Integra tu nube</div>
-            <div style={{ fontSize: 13, color: 'var(--text-secondary)' }}>
-              Conecta Google para que las facturas y reportes se guarden automáticamente en Drive y Sheets.
+            <div style={{ fontSize: 13, color: 'var(--text-secondary)', lineHeight: 1.6 }}>
+              Conecta Google para guardar facturas en Drive y registrar transacciones automáticamente en Google Sheets.
             </div>
           </div>
         </div>
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: 16 }}>
-          {conns.map(c => (
-            <div key={c.key} className="card connect-card">
-              <div className="connect-logo">{c.emoji}</div>
-              <div className="connect-name">{c.name}</div>
-              <div className="connect-status" style={{ color: c.connected ? 'var(--accent-green)' : 'var(--text-muted)' }}>
-                {c.connected ? '✅ Conectado' : '⬜ No conectado'}
-              </div>
-              <div style={{ marginBottom: 16 }}>
-                {c.features.map(f => (
-                  <div key={f} style={{ fontSize: 11, color: 'var(--text-secondary)', textAlign: 'left', padding: '3px 0', borderBottom: '1px solid var(--border)', display: 'flex', gap: 6 }}>
-                    <span style={{ color: 'var(--accent-blue)', fontSize: 10 }}>●</span>{f}
-                  </div>
-                ))}
-              </div>
-              <button
-                className={`btn ${c.connected ? 'btn-danger' : 'btn-primary'} btn-sm`}
-                style={{ width: '100%', justifyContent: 'center' }}
-                onClick={() => toggle(c.key)}
-                disabled={connecting === c.key}
-              >
-                {connecting === c.key ? <span className="spin">⟳</span> : null}
-                &nbsp;{connecting === c.key ? 'Conectando...' : c.connected ? 'Desconectar' : `Conectar ${c.name}`}
-              </button>
+      </div>
+
+      {/* Cloud integrations */}
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: 16 }}>
+        {conns.map(c => (
+          <div key={c.key} className="card connect-card">
+            <div className="connect-logo">{c.emoji}</div>
+            <div className="connect-name">{c.name}</div>
+            <div className="connect-status" style={{ color: c.connected ? 'var(--accent-green)' : 'var(--text-muted)' }}>
+              {c.connected ? '✅ Conectado' : '⬜ No conectado'}
             </div>
-          ))}
-        </div>
+            <div style={{ marginBottom: 16 }}>
+              {c.features.map(f => (
+                <div key={f} style={{ fontSize: 11, color: 'var(--text-secondary)', textAlign: 'left', padding: '3px 0', borderBottom: '1px solid var(--border)', display: 'flex', gap: 6 }}>
+                  <span style={{ color: 'var(--accent-blue)', fontSize: 10 }}>●</span>{f}
+                </div>
+              ))}
+            </div>
+            <button
+              className={`btn ${c.connected ? 'btn-danger' : 'btn-primary'} btn-sm`}
+              style={{ width: '100%', justifyContent: 'center' }}
+              onClick={() => toggle(c.key)}
+              disabled={connecting === c.key}
+            >
+              {connecting === c.key ? <span className="spin">⟳</span> : null}
+              &nbsp;{connecting === c.key ? 'Conectando...' : c.connected ? 'Desconectar' : `Conectar ${c.name}`}
+            </button>
+          </div>
+        ))}
       </div>
 
       {/* Google Sheets Preview */}

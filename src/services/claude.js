@@ -1,15 +1,13 @@
 // Claude API service for invoice analysis
-// Uses Anthropic direct browser access (anthropic-dangerous-direct-browser-access header)
+// API key is stored as a Vercel environment variable (VITE_CLAUDE_API_KEY)
+// — never visible to end users in the UI.
 
 const CLAUDE_API = 'https://api.anthropic.com/v1/messages'
 const MODEL = 'claude-3-5-haiku-20241022' // fast & cheap, great for invoice OCR
 
+// Reads from the Vercel env var (set in Vercel dashboard, invisible to clients)
 export function getApiKey() {
-  return localStorage.getItem('ai_spark_claude_key') || ''
-}
-
-export function setApiKey(key) {
-  localStorage.setItem('ai_spark_claude_key', key)
+  return import.meta.env.VITE_CLAUDE_API_KEY || ''
 }
 
 /**
